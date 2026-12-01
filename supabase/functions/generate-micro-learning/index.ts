@@ -208,7 +208,7 @@ The document MUST include ALL of these sections:
 3. OVERVIEW — 2-3 sentence summary of what students will do and why
 4. LEARNING OBJECTIVES — 3-5 specific objectives this assignment addresses (drawn from the provided course outcomes)
 5. DETAILED INSTRUCTIONS — step-by-step instructions for completing the assignment, written clearly for students
-6. TIMELINE & DEADLINES — auto-calculate REAL calendar dates from the term start date and week numbers mentioned in the description. Format dates as "Day, Month Date, Year" (e.g., "Thursday, February 13, 2025"). If the class meets on a specific day, use that day for deadlines.
+6. TIMELINE & DEADLINES — Never calculate or invent a calendar date. If the TERM CALENDAR includes a week-by-week date table, take every date directly from that table and write deadlines as the week plus its date range, e.g. "Week 5 (February 10-16, 2025)". Only name a single specific day if the faculty member named that day of the week in their description; in that case copy that day's date from the table. If the TERM CALENDAR says no term start date is available, use week numbers only (e.g. "Due: Week 5") and write no calendar dates and no days of the week unless the faculty member named one. If the faculty member did not say when something is due, say so plainly in the timeline rather than guessing.
 7. GRADING RUBRIC — a detailed rubric with criteria, point values, and descriptions for each performance level (Excellent, Proficient, Developing, Beginning)
 8. SUBMISSION GUIDELINES — format, file type, where to submit, naming conventions
 
@@ -606,21 +606,51 @@ ${microSummary || '(No recommendations generated)'}
 Based on this complete term record, draft a reflective term narrative for this faculty member's teaching portfolio.`
 
     } else if (type === 'assignment-doc') {
-      const { description, course, termStart, numWeeks, outcomes } = body
+      const { description, course, termStart, numWeeks, outcomes, week } = body
       systemPrompt = ASSIGNMENT_DOC_PROMPT
       maxTokens = 8000
 
-      const calendarInfo = termStart
-        ? `Term starts: ${termStart}. Total weeks: ${numWeeks || 16}.`
-        : `Total weeks in term: ${numWeeks || 16}. (No specific start date provided — use relative week numbers for dates.)`
+      const weeks = numWeeks || 16
+      let calendarInfo: string
+      const parsedStart = termStart ? new Date(termStart + 'T00:00:00Z') : null
+      if (parsedStart && !isNaN(parsedStart.getTime())) {
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+        const lines: string[] = [`Term starts: ${termStart}. Total weeks: ${weeks}.`, '']
+        for (let w = 0; w < weeks; w++) {
+          const weekStart = new Date(parsedStart.getTime() + w * 7 * 24 * 60 * 60 * 1000)
+          const days: string[] = []
+          const firstDay = weekStart
+          const lastDay = new Date(weekStart.getTime() + 6 * 24 * 60 * 60 * 1000)
+          const spansYears = firstDay.getUTCFullYear() !== lastDay.getUTCFullYear()
+          for (let d = 0; d < 7; d++) {
+            const day = new Date(weekStart.getTime() + d * 24 * 60 * 60 * 1000)
+            const dow = dayNames[(day.getUTCDay() + 6) % 7] // Mon=0
+            const mon = monthNames[day.getUTCMonth()]
+            const date = day.getUTCDate()
+            days.push(spansYears ? `${dow} ${mon} ${date} ${day.getUTCFullYear()}` : `${dow} ${mon} ${date}`)
+          }
+          lines.push(spansYears
+            ? `Week ${w + 1}: ${days.join(', ')}`
+            : `Week ${w + 1}: ${days.join(', ')}, ${lastDay.getUTCFullYear()}`)
+        }
+        calendarInfo = lines.join('\n')
+      } else {
+        calendarInfo = `Total weeks in term: ${weeks}. NO TERM START DATE IS AVAILABLE. Do not write any calendar dates anywhere in the document. Use week numbers only (for example: Due: Week 5).`
+      }
 
       const outcomesText = (outcomes || []).map((o: string, i: number) => `${i + 1}. ${o}`).join('\n')
+
+      const weekNum = typeof week === 'string' ? parseInt(week.replace(/\D/g, ''), 10) : null
+      const assignmentWeekLine = weekNum && weekNum > 0
+        ? `\nASSIGNMENT WEEK: The Week selector on the form is set to Week ${weekNum}. This may be a default the faculty member did not change. If the assignment description mentions a different week or timing, the description takes priority. Otherwise treat Week ${weekNum} as the week this assignment takes place, with any milestones and due dates on or after it.\n`
+        : ''
 
       userMessage = `Faculty member teaching ${course}.
 
 TERM CALENDAR:
 ${calendarInfo}
-
+${assignmentWeekLine}
 COURSE LEARNING OUTCOMES:
 ${outcomesText || '(No outcomes provided)'}
 
@@ -629,7 +659,7 @@ ASSIGNMENT DESCRIPTION (plain English):
 ${description}
 ---
 
-Generate a complete, professionally formatted assignment document based on this description. Auto-calculate real calendar dates from the term start date and week references.`
+Generate a complete, professionally formatted assignment document based on this description. Follow the TERM CALENDAR rules exactly for all dates.`
 
     } else if (type === 'assignment-doc-update') {
       const { currentDoc, instruction } = body

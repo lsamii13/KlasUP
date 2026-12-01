@@ -6888,6 +6888,7 @@ export default function KlasUp() {
                         termStart: courseObj?.term_start || null,
                         numWeeks: courseObj?.num_weeks || 16,
                         outcomes: builderLos.map(lo => lo.label),
+                        week,
                       }).then(doc => {
                         setAssignDocResult(doc);
                         setAssignDocLoading(false);
