@@ -198,6 +198,36 @@ The reflection should:
 
 Output ONLY the reflection text — no markdown headers, no JSON, no commentary.`
 
+function buildCalendarInfo(termStart: string | null | undefined, numWeeks: number | null | undefined): string {
+  const weeks = numWeeks || 16
+  const parsedStart = termStart ? new Date(termStart + 'T00:00:00Z') : null
+  if (parsedStart && !isNaN(parsedStart.getTime())) {
+    const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    const lines: string[] = [`Term starts: ${termStart}. Total weeks: ${weeks}.`, '']
+    for (let w = 0; w < weeks; w++) {
+      const weekStart = new Date(parsedStart.getTime() + w * 7 * 24 * 60 * 60 * 1000)
+      const days: string[] = []
+      const firstDay = weekStart
+      const lastDay = new Date(weekStart.getTime() + 6 * 24 * 60 * 60 * 1000)
+      const spansYears = firstDay.getUTCFullYear() !== lastDay.getUTCFullYear()
+      for (let d = 0; d < 7; d++) {
+        const day = new Date(weekStart.getTime() + d * 24 * 60 * 60 * 1000)
+        const dow = dayNames[(day.getUTCDay() + 6) % 7] // Mon=0
+        const mon = monthNames[day.getUTCMonth()]
+        const date = day.getUTCDate()
+        days.push(spansYears ? `${dow} ${mon} ${date} ${day.getUTCFullYear()}` : `${dow} ${mon} ${date}`)
+      }
+      lines.push(spansYears
+        ? `Week ${w + 1}: ${days.join(', ')}`
+        : `Week ${w + 1}: ${days.join(', ')}, ${lastDay.getUTCFullYear()}`)
+    }
+    return lines.join('\n')
+  } else {
+    return `Total weeks in term: ${weeks}. NO TERM START DATE IS AVAILABLE. Do not write any calendar dates anywhere in the document. Use week numbers only (for example: Due: Week 5).`
+  }
+}
+
 const ASSIGNMENT_DOC_PROMPT = `You are KlasUp's Assignment Document Generator — an AI assistant for higher-education faculty.
 
 Given a faculty member's plain-English description of an assignment, their term calendar information, and their course learning outcomes, generate a complete, professionally formatted assignment document.
@@ -224,7 +254,7 @@ You will receive an existing assignment document and a plain-English instruction
 
 Rules:
 1. Preserve the overall structure and formatting of the document
-2. If a date change is requested, recalculate ALL affected dates downstream
+2. If a date change is requested, never calculate or invent a calendar date. If a TERM CALENDAR week table is provided, take every new date directly from that table and update all affected downstream dates from the table. If no TERM CALENDAR is available, only use a date the faculty member stated explicitly in their instruction; for any other date that would need to change, keep the existing text and add the marker [confirm date] immediately after it. Never change dates that the instruction does not affect.
 3. If a name/company change is requested, replace it EVERYWHERE in the document
 4. If a structural change is requested (add a section, remove a requirement), update the rubric and instructions accordingly
 5. Keep the same professional academic tone
@@ -610,34 +640,7 @@ Based on this complete term record, draft a reflective term narrative for this f
       systemPrompt = ASSIGNMENT_DOC_PROMPT
       maxTokens = 8000
 
-      const weeks = numWeeks || 16
-      let calendarInfo: string
-      const parsedStart = termStart ? new Date(termStart + 'T00:00:00Z') : null
-      if (parsedStart && !isNaN(parsedStart.getTime())) {
-        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-        const lines: string[] = [`Term starts: ${termStart}. Total weeks: ${weeks}.`, '']
-        for (let w = 0; w < weeks; w++) {
-          const weekStart = new Date(parsedStart.getTime() + w * 7 * 24 * 60 * 60 * 1000)
-          const days: string[] = []
-          const firstDay = weekStart
-          const lastDay = new Date(weekStart.getTime() + 6 * 24 * 60 * 60 * 1000)
-          const spansYears = firstDay.getUTCFullYear() !== lastDay.getUTCFullYear()
-          for (let d = 0; d < 7; d++) {
-            const day = new Date(weekStart.getTime() + d * 24 * 60 * 60 * 1000)
-            const dow = dayNames[(day.getUTCDay() + 6) % 7] // Mon=0
-            const mon = monthNames[day.getUTCMonth()]
-            const date = day.getUTCDate()
-            days.push(spansYears ? `${dow} ${mon} ${date} ${day.getUTCFullYear()}` : `${dow} ${mon} ${date}`)
-          }
-          lines.push(spansYears
-            ? `Week ${w + 1}: ${days.join(', ')}`
-            : `Week ${w + 1}: ${days.join(', ')}, ${lastDay.getUTCFullYear()}`)
-        }
-        calendarInfo = lines.join('\n')
-      } else {
-        calendarInfo = `Total weeks in term: ${weeks}. NO TERM START DATE IS AVAILABLE. Do not write any calendar dates anywhere in the document. Use week numbers only (for example: Due: Week 5).`
-      }
+      const calendarInfo = buildCalendarInfo(termStart, numWeeks)
 
       const outcomesText = (outcomes || []).map((o: string, i: number) => `${i + 1}. ${o}`).join('\n')
 
@@ -662,11 +665,17 @@ ${description}
 Generate a complete, professionally formatted assignment document based on this description. Follow the TERM CALENDAR rules exactly for all dates.`
 
     } else if (type === 'assignment-doc-update') {
-      const { currentDoc, instruction } = body
+      const { currentDoc, instruction, termStart, numWeeks } = body
       systemPrompt = ASSIGNMENT_DOC_UPDATE_PROMPT
       maxTokens = 8000
 
-      userMessage = `CURRENT ASSIGNMENT DOCUMENT:
+      const parsedStart = termStart ? new Date(termStart + 'T00:00:00Z') : null
+      const hasCalendar = parsedStart && !isNaN(parsedStart.getTime())
+      const calendarBlock = hasCalendar
+        ? `TERM CALENDAR:\n${buildCalendarInfo(termStart, numWeeks)}\n\n`
+        : 'TERM CALENDAR: none available.\n\n'
+
+      userMessage = `${calendarBlock}CURRENT ASSIGNMENT DOCUMENT:
 ---
 ${currentDoc}
 ---

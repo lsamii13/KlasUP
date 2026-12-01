@@ -7022,7 +7022,8 @@ export default function KlasUp() {
                           <button onClick={() => {
                             if (!assignDocUpdateText.trim()) return;
                             setAssignDocUpdating(true);
-                            updateAssignmentDoc({ currentDoc: assignDocResult, instruction: assignDocUpdateText })
+                            const courseObj = dbCourses.find(c => c.course_code === course);
+                            updateAssignmentDoc({ currentDoc: assignDocResult, instruction: assignDocUpdateText, termStart: courseObj?.term_start || null, numWeeks: courseObj?.num_weeks || 16 })
                               .then(doc => { setAssignDocResult(doc); setAssignDocUpdateText(""); setAssignDocUpdating(false); })
                               .catch(err => { setAssignDocError(err.message); setAssignDocUpdating(false); });
                           }}

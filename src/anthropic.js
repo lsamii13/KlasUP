@@ -42,8 +42,8 @@ export async function generateAssignmentDoc({ description, course, termStart, nu
   return data.document
 }
 
-export async function updateAssignmentDoc({ currentDoc, instruction }) {
-  const data = await callEdgeFunction({ type: 'assignment-doc-update', currentDoc, instruction })
+export async function updateAssignmentDoc({ currentDoc, instruction, termStart, numWeeks }) {
+  const data = await callEdgeFunction({ type: 'assignment-doc-update', currentDoc, instruction, termStart, numWeeks })
   return data.document
 }
 
