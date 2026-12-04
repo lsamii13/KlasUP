@@ -648,7 +648,7 @@ Based on this complete term record, draft a reflective term narrative for this f
 
       const weekNum = typeof week === 'string' ? parseInt(week.replace(/\D/g, ''), 10) : null
       const assignmentWeekLine = weekNum && weekNum > 0
-        ? `\nASSIGNMENT WEEK: The Week selector on the form is set to Week ${weekNum}. This may be a default the faculty member did not change. If the assignment description mentions a different week or timing, the description takes priority. Otherwise treat Week ${weekNum} as the week this assignment takes place, with any milestones and due dates on or after it.\n`
+        ? `\nASSIGNMENT WEEK: The Week selector on the form is set to Week ${weekNum}. This may be a default the faculty member did not change. If the assignment description mentions a different week or timing, the description takes priority. Otherwise treat Week ${weekNum} only as the week the assignment begins. It is not a due date. Do not use it to set, place, or imply a due date or due week for any item, and do not state that deliverables fall within that week.\n`
         : ''
 
       userMessage = `Faculty member teaching ${course}.
