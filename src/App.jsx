@@ -864,7 +864,7 @@ export default function KlasUp() {
   const [assignType, setAssignType] = useState([]);
   const [assignText, setAssignText] = useState("");
   const [selectedOutcomes, setSelectedOutcomes] = useState([]);
-  const [milestones, setMilestones] = useState(["Draft submission", "Peer review"]);
+  const [milestones, setMilestones] = useState([]);
   const [aiFeedback, setAiFeedback] = useState(null);
   const [uploadText, setUploadText] = useState("");
   const [uploadFileMeta, setUploadFileMeta] = useState(null);
