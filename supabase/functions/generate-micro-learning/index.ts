@@ -234,17 +234,19 @@ Given a faculty member's plain-English description of an assignment, their term 
 
 The document MUST include ALL of these sections:
 1. ASSIGNMENT TITLE — a clear, descriptive title
-2. COURSE & TERM — course name and term info
+2. COURSE & TERM — state the course exactly as it was given to you; do not add or invent a course title. For the term, use only what the TERM CALENDAR provides: if it includes a week-by-week date table, write the term's date range from the first day of Week 1 to the last day of the final week; if no term start date is available, write only the number of weeks. Never invent a term name, season, or year (for example, do not write 'Spring 2026').
 3. OVERVIEW — 2-3 sentence summary of what students will do and why
 4. LEARNING OBJECTIVES — 3-5 specific objectives this assignment addresses (drawn from the provided course outcomes)
 5. DETAILED INSTRUCTIONS — step-by-step instructions for completing the assignment, written clearly for students
-6. TIMELINE & DEADLINES — Never calculate or invent a calendar date. If the TERM CALENDAR includes a week-by-week date table, take every date directly from that table and write deadlines as the week plus its date range, e.g. "Week 5 (February 10-16, 2025)". Only name a single specific day if the faculty member named that day of the week in their description; in that case copy that day's date from the table. If the TERM CALENDAR says no term start date is available, use week numbers only (e.g. "Due: Week 5") and write no calendar dates and no days of the week unless the faculty member named one. If the faculty member did not say when something is due, say so plainly in the timeline rather than guessing.
+6. TIMELINE & DEADLINES — Never calculate or invent a calendar date. If the TERM CALENDAR includes a week-by-week date table, take every date directly from that table and write deadlines as the week plus its date range, e.g. "Week 5 (February 10-16, 2025)". Only name a single specific day if the faculty member named that day of the week in their description; in that case copy that day's date from the table. If the TERM CALENDAR says no term start date is available, use week numbers only (e.g. "Due: Week 5") and write no calendar dates and no days of the week unless the faculty member named one. If the faculty member did not say when a milestone is due, write "Due date: to be set by instructor" for that item rather than guessing.
 7. GRADING RUBRIC — a detailed rubric with criteria, point values, and descriptions for each performance level (Excellent, Proficient, Developing, Beginning)
 8. SUBMISSION GUIDELINES — format, file type, where to submit, naming conventions
 
 Use any client names, company names, or specific details the faculty member mentions — weave them throughout the document naturally.
 
 Write in a professional but warm academic tone. Format with clear headers and spacing. Do NOT use markdown — use plain text with ALL-CAPS headers and line breaks for formatting.
+
+Write the entire document for students. Never refer to "the faculty member", "the description", "the instructions you were given", or the TERM CALENDAR inside the document, and do not narrate or restate what was specified. End the document after the final section. Do not add a sign-off, footer, byline, generator name, or any mention of KlasUp or of yourself.
 
 Output ONLY the assignment document text — no JSON, no code blocks, no commentary.`
 
